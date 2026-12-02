@@ -14,17 +14,17 @@ pipeline {
 
         stage('Test') {
             steps {
-                bat 'python -m venv .venv_ci && .venv_ci\\Scripts\\pip install -q --no-cache-dir -r requirements.txt && .venv_ci\\Scripts\\pytest -v'
+                sh 'python3 -m venv .venv_ci && .venv_ci/bin/pip install -q --no-cache-dir -r requirements.txt && .venv_ci/bin/pytest -v'
             }
         }
 
         stage('Docker Build & Push') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
-                    bat 'docker login -u %%DOCKER_USER%% -p %%DOCKER_PASS%%'
-                    bat 'docker build -t %%DOCKER_IMAGE%%:%%BUILD_NUMBER%% -t %%DOCKER_IMAGE%%:latest .'
-                    bat 'docker push %%DOCKER_IMAGE%%:%%BUILD_NUMBER%%'
-                    bat 'docker push %%DOCKER_IMAGE%%:latest'
+                    sh 'docker login -u "$DOCKER_USER" -p "$DOCKER_PASS"'
+                    sh 'docker build -t "$DOCKER_IMAGE:$BUILD_NUMBER" -t "$DOCKER_IMAGE:latest" .'
+                    sh 'docker push "$DOCKER_IMAGE:$BUILD_NUMBER"'
+                    sh 'docker push "$DOCKER_IMAGE:latest"'
                 }
             }
         }
